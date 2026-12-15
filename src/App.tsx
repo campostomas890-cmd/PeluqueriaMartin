@@ -1,122 +1,105 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import "./App.css";
+import heroImage from "./assets/hero.png";
+import { Header } from "./components/Header";
+import { BookingForm } from "./components/BookingForm";
+import { peluqueros } from "./assets/data/peluqueria";
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Header />
+      <main>
+        <section className="hero-section" id="inicio">
+          <div className="hero-copy">
+            <p className="eyebrow">Tu estilo, nuestro oficio</p>
+            <h1>Cortes con personalidad</h1>
+            <p className="hero-text">
+              Atención cercana, buenos resultados y turnos simples. Encontrá
+              al peluquero que mejor acompañe tu estilo.
+            </p>
+            <div className="hero-actions">
+              <a className="primary-button" href="#reservar">
+                Reservar turno
+              </a>
+              <a className="secondary-button" href="#peluqueros">
+                Conocé al equipo
+              </a>
+            </div>
+          </div>
+          <div className="hero-image-wrap">
+            <img
+              className="hero-image"
+              src={heroImage}
+              alt="Interior de la peluquería"
+            />
+            <div className="availability-card">
+              <strong>Turnos disponibles</strong>
+              <span>Lun a Sáb · 09:00 a 19:00</span>
+            </div>
+          </div>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="services-section" id="servicios">
+          <div>
+            <p className="eyebrow">Servicios</p>
+            <h2>Un corte pensado para vos</h2>
+          </div>
+          <article className="service-card">
+            <div className="service-number">01</div>
+            <div>
+              <h3>Corte de cabello</h3>
+              <p>
+                Asesoramiento, corte y terminaciones según tu estilo y tipo de
+                cabello.
+              </p>
+            </div>
+            <span className="service-duration">30 min</span>
+          </article>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="team-section" id="peluqueros">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Nuestro equipo</p>
+              <h2>Elegí a tu peluquero</h2>
+            </div>
+          </div>
+          <div className="team-grid">
+            {peluqueros
+              .filter((peluquero) => peluquero.activo)
+              .map((peluquero) => (
+                <article className="team-card" key={peluquero.id}>
+                  <div className="team-avatar">
+                    {peluquero.nombre.slice(0, 1)}
+                  </div>
+                  <div>
+                    <p className="team-role">
+                      {peluquero.rol === "dueño" ? "Propietario" : "Peluquero"}
+                    </p>
+                    <h3>{peluquero.nombre}</h3>
+                    <p className="team-price">
+                      Corte · ${peluquero.precio.toLocaleString("es-AR")}
+                    </p>
+                  </div>
+                  <a href="#reservar" className="text-link">
+                    Reservar con {peluquero.nombre} →
+                  </a>
+                </article>
+              ))}
+          </div>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <section className="booking-section" id="reservar">
+          <BookingForm />
+        </section>
+      </main>
+
+      <footer className="footer">
+        <span>Peluquería Martín</span>
+        <span>© {new Date().getFullYear()}</span>
+      </footer>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
