@@ -1,12 +1,17 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  addDoc,
+  collection,
+  getDocs,
+  serverTimestamp,
+} from "firebase/firestore";
 import {
   configuracionPeluqueria,
   peluqueros,
   servicios,
 } from "../assets/data/peluqueria";
+import { db } from "../lib/firebase";
 import type { Reserva } from "../types/booking";
-
-const STORAGE_KEY = "peluqueria-martin-reservas";
 
 function fechaHoy() {
   const hoy = new Date();
@@ -44,21 +49,44 @@ export function BookingForm() {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [hora, setHora] = useState("");
-  const [reservas, setReservas] = useState<Reserva[]>(() => {
-    const guardadas = localStorage.getItem(STORAGE_KEY);
-    if (!guardadas) {
-      return [];
-    }
-
-    try {
-      return JSON.parse(guardadas) as Reserva[];
-    } catch {
-      return [];
-    }
-  });
+  const [reservas, setReservas] = useState<Reserva[]>([]);
   const [mensaje, setMensaje] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
   const horarios = useMemo(() => crearHorarios(), []);
+
+  useEffect(() => {
+    let activo = true;
+
+    async function cargarReservas() {
+      try {
+        const consulta = await getDocs(collection(db, "reservas"));
+        if (!activo) {
+          return;
+        }
+
+        const cargadas = consulta.docs.map((documento) => ({
+          id: documento.id,
+          ...documento.data(),
+        })) as Reserva[];
+
+        setReservas(cargadas);
+      } catch (error) {
+        console.error("No se pudieron cargar las reservas:", error);
+        if (activo) {
+          setMensaje(
+            "No se pudo conectar con Firebase. Revisá las reglas de Firestore.",
+          );
+        }
+      }
+    }
+
+    void cargarReservas();
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   const horariosOcupados = useMemo(() => {
     return new Set(
@@ -76,7 +104,7 @@ export function BookingForm() {
   const peluquero = peluqueros.find((item) => item.id === peluqueroId);
   const servicio = servicios[0];
 
-  function guardarReserva(event: FormEvent<HTMLFormElement>) {
+  async function guardarReserva(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMensaje("");
 
@@ -90,25 +118,44 @@ export function BookingForm() {
       return;
     }
 
-    const reserva: Reserva = {
-      id: crypto.randomUUID(),
-      nombreCliente: nombre.trim(),
-      telefono: telefono.trim(),
-      peluqueroId,
-      fecha,
-      hora,
-      estado: "confirmada",
-    };
-    const nuevasReservas = [...reservas, reserva];
+    setGuardando(true);
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nuevasReservas));
-    setReservas(nuevasReservas);
-    setNombre("");
-    setTelefono("");
-    setHora("");
-    setMensaje(
-      `Turno confirmado para el ${fecha} a las ${hora} con ${peluquero?.nombre}.`,
-    );
+    try {
+      const documento = await addDoc(collection(db, "reservas"), {
+        nombreCliente: nombre.trim(),
+        telefono: telefono.trim(),
+        peluqueroId,
+        fecha,
+        hora,
+        estado: "confirmada",
+        createdAt: serverTimestamp(),
+      });
+
+      const reserva: Reserva = {
+        id: documento.id,
+        nombreCliente: nombre.trim(),
+        telefono: telefono.trim(),
+        peluqueroId,
+        fecha,
+        hora,
+        estado: "confirmada",
+      };
+
+      setReservas((actuales) => [...actuales, reserva]);
+      setNombre("");
+      setTelefono("");
+      setHora("");
+      setMensaje(
+        `Turno confirmado para el ${fecha} a las ${hora} con ${peluquero?.nombre}.`,
+      );
+    } catch (error) {
+      console.error("No se pudo guardar la reserva:", error);
+      setMensaje(
+        "No se pudo confirmar el turno. Revisá la conexión e intentá nuevamente.",
+      );
+    } finally {
+      setGuardando(false);
+    }
   }
 
   return (
@@ -214,8 +261,12 @@ export function BookingForm() {
           </p>
         )}
 
-        <button className="primary-button booking-submit" type="submit">
-          Confirmar turno
+        <button
+          className="primary-button booking-submit"
+          type="submit"
+          disabled={guardando}
+        >
+          {guardando ? "Confirmando..." : "Confirmar turno"}
         </button>
       </form>
     </div>

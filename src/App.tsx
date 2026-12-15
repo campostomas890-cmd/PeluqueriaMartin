@@ -3,8 +3,22 @@ import heroImage from "./assets/hero.png";
 import { Header } from "./components/Header";
 import { BookingForm } from "./components/BookingForm";
 import { peluqueros } from "./assets/data/peluqueria";
+import { useEffect, useState } from "react";
+import { Admin } from "./pages/Admin";
 
 function App() {
+  const [ruta, setRuta] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const actualizarRuta = () => setRuta(window.location.pathname);
+    window.addEventListener("popstate", actualizarRuta);
+    return () => window.removeEventListener("popstate", actualizarRuta);
+  }, []);
+
+  if (ruta === "/admin") {
+    return <Admin />;
+  }
+
   return (
     <>
       <Header />
