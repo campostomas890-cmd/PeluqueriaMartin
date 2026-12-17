@@ -3,8 +3,11 @@ import heroImage from "./assets/hero.png";
 import { Header } from "./components/Header";
 import { BookingForm } from "./components/BookingForm";
 import { peluqueros } from "./assets/data/peluqueria";
-import { useEffect, useState } from "react";
-import { Admin } from "./pages/Admin";
+import {lazy, Suspense, useEffect, useState} from "react";
+
+const Admin = lazy(() => 
+  import("./pages/Admin").then((module) => ({default: module.Admin})),
+);
 
 function App() {
   const [ruta, setRuta] = useState(window.location.pathname);
@@ -15,8 +18,12 @@ function App() {
     return () => window.removeEventListener("popstate", actualizarRuta);
   }, []);
 
-  if (ruta === "/admin") {
-    return <Admin />;
+  if (ruta === "/admin"){
+    return (
+      <Suspense fallback={<main> Cargando...</main>}>
+        <Admin />
+      </Suspense>
+    );
   }
 
   return (
